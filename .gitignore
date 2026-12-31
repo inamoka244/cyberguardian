@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+.venv-*/
+
+# Node / Next.js (see also apps/web/.gitignore)
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+apps/web/.e2e-data/
+
+# Runtime data: never commit tokens, databases or scan results
+data/
+*.db
+*.db-wal
+*.db-shm
+api_token
+server.key
+agent-store/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# uv
+# uv.lock is committed on purpose (reproducible installs)
+
+# Temporary
+tmp/
+*.log

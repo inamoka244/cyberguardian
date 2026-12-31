@@ -1,0 +1,51 @@
+# Production-style local deployment: API + web behind a password, SQLite storage, demo mode off.
+# Copy .env.example to .env and set CYBERGUARDIAN_API_TOKEN and CYBERGUARDIAN_WEB_PASSWORD first.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    image: cyberguardian-api:local
+    restart: unless-stopped
+    environment:
+      CYBERGUARDIAN_ENVIRONMENT: production
+      CYBERGUARDIAN_STORAGE__BACKEND: ${CYBERGUARDIAN_STORAGE_BACKEND:-sqlite}
+      CYBERGUARDIAN_API_TOKEN: ${CYBERGUARDIAN_API_TOKEN:?set CYBERGUARDIAN_API_TOKEN in .env}
+      CYBERGUARDIAN_DEMO_MODE: ${CYBERGUARDIAN_DEMO_MODE:-false}
+      CYBERGUARDIAN_LOG_LEVEL: ${CYBERGUARDIAN_LOG_LEVEL:-info}
+    volumes:
+      - cg-data:/data
+    expose:
+      - "8787"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/api/v1/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    image: cyberguardian-web:local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      CYBERGUARDIAN_API_URL: http://api:8787
+      CYBERGUARDIAN_API_TOKEN: ${CYBERGUARDIAN_API_TOKEN:?set CYBERGUARDIAN_API_TOKEN in .env}
+      # Set a password to require sign-in; leave empty only for a purely local setup.
+      CYBERGUARDIAN_WEB_PASSWORD: ${CYBERGUARDIAN_WEB_PASSWORD:?set CYBERGUARDIAN_WEB_PASSWORD in .env}
+    ports:
+      - "${CYBERGUARDIAN_WEB_BIND:-127.0.0.1}:3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  cg-data:

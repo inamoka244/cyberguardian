@@ -1,0 +1,121 @@
+[project]
+name = "cyberguardian-workspace"
+version = "0.1.0"
+description = "CyberGuardian monorepo workspace root (development tooling only; not published)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "pytest-cov>=7.1,<8",
+    "ruff>=0.17.8,<0.18",
+    "mypy>=2.5,<3",
+    "bandit>=1.9.4,<2",
+    "pip-audit>=2.10,<3",
+    "types-PyYAML>=6.0.12",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/core", "apps/api", "apps/agent"]
+
+[tool.uv.sources]
+cyberguardian-core = { workspace = true }
+cyberguardian-api = { workspace = true }
+cyberguardian-agent = { workspace = true }
+
+# ---------------------------------------------------------------------------
+# Shared tool configuration (ruff, mypy, pytest, coverage, bandit)
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["packages/core/src", "apps/api/src", "apps/agent/src", "tests"]
+extend-exclude = ["apps/web"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # flake8-bugbear
+    "UP",       # pyupgrade
+    "S",        # flake8-bandit (security)
+    "C4",       # flake8-comprehensions
+    "SIM",      # flake8-simplify
+    "RUF",      # ruff-specific
+    "PL",       # pylint subset
+    "DTZ",      # datetimez (no naive datetimes)
+    "T20",      # disallow print
+]
+ignore = [
+    "PLR0913",  # many arguments — acceptable for explicit data contracts
+    "PLR2004",  # magic values in comparisons — acceptable in tests/policy tables
+    "PLC0415",  # imports inside functions are deliberate: optional deps and faster startup
+    "PLR0911",  # return count — scanners/evaluators map one verdict per branch (covered by tests)
+    "PLR0912",  # branch count — same reason as above
+    "PLR0915",  # statement count — same reason as above
+    "PLR0917",  # positional parameters — contract helpers read better without keyword noise
+    "PLR1714",  # merged comparisons — separate comparisons read more clearly for mixed operands
+    "SIM105",    # explicit try/except/pass documents which errors are deliberately tolerated
+    "S112",     # try/except/continue — explicit skip over malformed input is the intended behaviour
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S106", "S104", "PLR2004", "DTZ", "E501"]
+"scripts/**" = ["T20", "S104", "S603", "S607", "E501"]  # generated Markdown tables
+"**/cli.py" = ["T20"]
+"apps/api/src/cyberguardian_api/routers.py" = ["B008"]  # Depends() in defaults is the FastAPI idiom
+# Long embedded PowerShell snippets and report templates are kept on one line on purpose.
+"packages/core/src/cyberguardian/remediation/actions.py" = ["E501"]
+"packages/core/src/cyberguardian/reports/__init__.py" = ["E501"]
+"packages/core/src/cyberguardian/ai/prompt.py" = ["E501"]  # prose of the system prompt
+"packages/core/src/cyberguardian/ai/service.py" = ["E501"]  # inline JSON schema instructions
+"packages/core/src/cyberguardian/storage/sqlite_store.py" = ["E501"]  # SQL statements
+"packages/core/src/cyberguardian/storage/postgres_store.py" = ["E501"]  # SQL statements
+
+[tool.ruff.lint.isort]
+known-first-party = ["cyberguardian", "cyberguardian_api", "cyberguardian_agent"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+show_error_codes = true
+plugins = ["pydantic.mypy"]
+files = ["packages/core/src", "apps/api/src", "apps/agent/src"]
+exclude = "tests/"
+
+[[tool.mypy.overrides]]
+module = ["dns.*", "yaml"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = [
+    "network: tests that require outbound Internet access (deselect with '-m \"not network\"')",
+    "windows: tests that require a real Windows host",
+]
+filterwarnings = ["error::DeprecationWarning:cyberguardian.*"]
+
+[tool.coverage.run]
+source = ["cyberguardian", "cyberguardian_api", "cyberguardian_agent"]
+branch = true
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "apps/web", ".venv"]
+skips = ["B101"] # assert statements are expected in tests
