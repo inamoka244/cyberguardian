@@ -99,7 +99,7 @@ PATTERNS: list[tuple[str, tuple[str, ...], re.Pattern[str], re.Pattern[str] | No
         "gh.code.sql_interpolation",
         (".py",),
         re.compile(
-            r"(?:cursor\.)?(?:execute|executemany|executescript)\s*\(\s*(?:f[\"'][^\"']*\{|[\"'][^\"']*%s[^\"']* [\"']\s*%|[\"'][^\"']* [\"']\s*\+|[\"'][^\"']*\{[^}]*\}[\"']\s*\.format)",
+            r"(?:cursor\.)?(?:execute|executemany|executescript)\s*\(\s*(?:f[\"'][^\"']*\{|[\"'][^\"']*%s[^\"']*[\"']\s*%|[\"'][^\"']*[\"']\s*\+|[\"'][^\"']*\{[^}]*\}[\"']\s*\.format)",
             re.S,
         ),
         None,
