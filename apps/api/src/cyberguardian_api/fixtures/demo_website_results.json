@@ -1,0 +1,431 @@
+[
+ {
+  "check_id": "web.https.available",
+  "status": "pass",
+  "title": "HTTPS is available",
+  "severity": null,
+  "confidence": "high",
+  "observed": "HTTPS 200 via TLSv1.3",
+  "message": "",
+  "evidence": {
+   "status": 200,
+   "redirects": []
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+   "https://letsencrypt.org/getting-started/"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.https.redirect",
+  "status": "fail",
+  "title": "HTTP redirects to HTTPS",
+  "severity": "high",
+  "confidence": "high",
+  "observed": "HTTP 200 served without redirect",
+  "message": "The site is served over plain HTTP without redirecting to HTTPS.",
+  "evidence": {
+   "status": 200
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Redirections"
+  ],
+  "remediation": {
+   "summary": "Configure the web server to redirect all HTTP (port 80) requests to HTTPS with a 301 or 308 status, keeping the path and query string.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.tls.certificate_valid",
+  "status": "pass",
+  "title": "TLS certificate is valid",
+  "severity": null,
+  "confidence": "high",
+  "observed": "Issued by example.com; valid until 2027-12-31",
+  "message": "Certificate chain verified against the operating-system trust store and matches the hostname.",
+  "evidence": {
+   "subject": "CN=example.com",
+   "issuer": "example.com",
+   "subject_alt_names": [
+    "example.com"
+   ],
+   "subject_alt_ips": [],
+   "not_before": "2026-12-30T02:37:14+00:00",
+   "not_after": "2027-12-31T02:37:14+00:00",
+   "days_remaining": 364,
+   "lifetime_days": 366,
+   "key_type": "rsa",
+   "key_size": 2048,
+   "signature_hash": "sha256",
+   "serial": "c41b9af1570bb72ec7572bb9b504d37ab656e84"
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.tls.certificate_expiry",
+  "status": "pass",
+  "title": "TLS certificate expiry window",
+  "severity": null,
+  "confidence": "high",
+  "observed": "Certificate expires in 364 day(s)",
+  "message": "",
+  "evidence": {
+   "days_remaining": 364,
+   "not_after": "2027-12-31T02:37:14+00:00"
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.tls.certificate_key",
+  "status": "pass",
+  "title": "TLS certificate key strength",
+  "severity": null,
+  "confidence": "high",
+  "observed": "rsa 2048-bit, SHA256 signature",
+  "message": "",
+  "evidence": {
+   "key_type": "rsa",
+   "key_size": 2048,
+   "signature_hash": "sha256"
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.tls.protocols",
+  "status": "pass",
+  "title": "TLS protocol versions",
+  "severity": null,
+  "confidence": "high",
+  "observed": "TLS 1.3 negotiated",
+  "message": "",
+  "evidence": {
+   "negotiated": "TLSv1.3",
+   "cipher": "TLS_AES_256_GCM_SHA384"
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html",
+   "https://datatracker.ietf.org/doc/html/rfc8996"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.headers.hsts",
+  "status": "fail",
+  "title": "HTTP Strict Transport Security (HSTS)",
+  "severity": "high",
+  "confidence": "high",
+  "observed": "Header missing",
+  "message": "No Strict-Transport-Security header; browsers may still use plain HTTP for this host.",
+  "evidence": {},
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": {
+   "summary": "Send `Strict-Transport-Security: max-age=31536000; includeSubDomains` once HTTPS works on all subdomains. Consider HSTS preloading only after careful validation.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.headers.csp",
+  "status": "fail",
+  "title": "Content Security Policy (CSP)",
+  "severity": "high",
+  "confidence": "high",
+  "observed": "Header missing",
+  "message": "No Content-Security-Policy header.",
+  "evidence": {},
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": {
+   "summary": "Deploy a Content-Security-Policy header, starting in report-only mode. Avoid `unsafe-inline` and `unsafe-eval`; use nonces or hashes for inline scripts.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.headers.x_content_type_options",
+  "status": "fail",
+  "title": "X-Content-Type-Options",
+  "severity": "low",
+  "confidence": "high",
+  "observed": "Header missing",
+  "message": "",
+  "evidence": {},
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": {
+   "summary": "Add the header `X-Content-Type-Options: nosniff` to all responses.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.headers.referrer_policy",
+  "status": "pass",
+  "title": "Referrer-Policy",
+  "severity": null,
+  "confidence": "high",
+  "observed": "strict-origin-when-cross-origin",
+  "message": "",
+  "evidence": {},
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.headers.frame_protection",
+  "status": "fail",
+  "title": "Clickjacking protection (frame-ancestors / X-Frame-Options)",
+  "severity": "medium",
+  "confidence": "high",
+  "observed": "No frame-ancestors or X-Frame-Options",
+  "message": "The page can be framed by other sites (clickjacking).",
+  "evidence": {},
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": {
+   "summary": "Send `Content-Security-Policy: frame-ancestors 'none'` (or `X-Frame-Options: DENY`) unless the site must be embeddable.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.headers.permissions_policy",
+  "status": "pass",
+  "title": "Permissions-Policy",
+  "severity": null,
+  "confidence": "high",
+  "observed": "camera=(), microphone=()",
+  "message": "",
+  "evidence": {},
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.headers.cross_origin_policies",
+  "status": "pass",
+  "title": "Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy",
+  "severity": null,
+  "confidence": "high",
+  "observed": "COOP=same-origin; CORP=same-site",
+  "message": "",
+  "evidence": {
+   "coop": "same-origin",
+   "corp": "same-site"
+  },
+  "references": [
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy",
+   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Resource-Policy"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.headers.server_disclosure",
+  "status": "pass",
+  "title": "Server version disclosure",
+  "severity": null,
+  "confidence": "high",
+  "observed": "No version details disclosed",
+  "message": "",
+  "evidence": {
+   "server": null,
+   "x_powered_by": null
+  },
+  "references": [
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.cookies.secure_attributes",
+  "status": "fail",
+  "title": "Cookie security attributes",
+  "severity": "medium",
+  "confidence": "high",
+  "observed": "sessionid: missing Secure; sessionid: missing HttpOnly; sessionid: missing SameSite",
+  "message": "Session cookies are missing protective attributes.",
+  "evidence": {
+   "cookies": [
+    {
+     "name": "sid",
+     "secure": true,
+     "httponly": true,
+     "samesite": "lax"
+    },
+    {
+     "name": "sessionid",
+     "secure": false,
+     "httponly": false,
+     "samesite": null
+    }
+   ]
+  },
+  "references": [
+   "https://owasp.org/www-community/controls/SecureCookieAttribute",
+   "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html"
+  ],
+  "remediation": {
+   "summary": "Set the `Secure`, `HttpOnly` and `SameSite=Lax` (or `Strict`) attributes on session cookies and add `__Host-`/`__Secure-` prefixes where possible.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.dns.records",
+  "status": "pass",
+  "title": "DNS records resolve",
+  "severity": null,
+  "confidence": "high",
+  "observed": "1 address record(s)",
+  "message": "",
+  "evidence": {
+   "a": [
+    "93.184.216.34"
+   ],
+   "aaaa": []
+  },
+  "references": [
+   "https://www.cloudflare.com/learning/dns/what-is-dns/"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.dns.caa",
+  "status": "warning",
+  "title": "DNS CAA records",
+  "severity": "informational",
+  "confidence": "high",
+  "observed": "No CAA record",
+  "message": "No CAA records restrict which certificate authorities may issue for this domain.",
+  "evidence": {
+   "records": []
+  },
+  "references": [
+   "https://letsencrypt.org/docs/caa/"
+  ],
+  "remediation": {
+   "summary": "Add a CAA record listing the certificate authorities you use, for example `CAA 0 issue \"letsencrypt.org\"`.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ },
+ {
+  "check_id": "web.email.spf",
+  "status": "pass",
+  "title": "SPF record",
+  "severity": null,
+  "confidence": "high",
+  "observed": "v=spf1 include:_spf.google.com -all",
+  "message": "",
+  "evidence": {
+   "record": "v=spf1 include:_spf.google.com -all",
+   "lookups": 1,
+   "all_qualifier": "-"
+  },
+  "references": [
+   "https://www.rfc-editor.org/rfc/rfc7208"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.email.dmarc",
+  "status": "pass",
+  "title": "DMARC record",
+  "severity": null,
+  "confidence": "high",
+  "observed": "p=reject",
+  "message": "",
+  "evidence": {
+   "record": "v=DMARC1; p=reject; rua=mailto:d@example.com",
+   "policy": "reject"
+  },
+  "references": [
+   "https://www.rfc-editor.org/rfc/rfc7489",
+   "https://dmarc.org/overview/"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.email.dkim",
+  "status": "pass",
+  "title": "DKIM discovery",
+  "severity": null,
+  "confidence": "high",
+  "observed": "DKIM key found for selector 'default'",
+  "message": "",
+  "evidence": {
+   "selectors_found": [
+    "default"
+   ]
+  },
+  "references": [
+   "https://www.rfc-editor.org/rfc/rfc6376"
+  ],
+  "remediation": null,
+  "error": null
+ },
+ {
+  "check_id": "web.disclosure.security_txt",
+  "status": "warning",
+  "title": "security.txt disclosure",
+  "severity": "informational",
+  "confidence": "high",
+  "observed": "HTTP 404",
+  "message": "No security.txt file; researchers have no documented disclosure channel.",
+  "evidence": {},
+  "references": [
+   "https://www.rfc-editor.org/rfc/rfc9116",
+   "https://securitytxt.org/"
+  ],
+  "remediation": {
+   "summary": "Publish `/.well-known/security.txt` over HTTPS with a `Contact:` field and an `Expires:` field in the future.",
+   "action_id": null,
+   "manual_steps": []
+  },
+  "error": null
+ }
+]
