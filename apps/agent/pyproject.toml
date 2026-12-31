@@ -1,0 +1,22 @@
+[project]
+name = "cyberguardian-agent"
+version = "0.1.0"
+description = "CyberGuardian Windows local agent: read-only security collectors and policy-controlled remediation"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "cyberguardian-core==0.1.0",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.22,<7"]
+
+[project.scripts]
+cyberguardian-agent = "cyberguardian_agent.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cyberguardian_agent"]
