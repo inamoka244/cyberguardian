@@ -1,0 +1,21 @@
+[project]
+name = "cyberguardian-api"
+version = "0.1.0"
+description = "CyberGuardian API server (FastAPI)"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "cyberguardian-core==0.1.0",
+    "fastapi>=0.170.8,<1",
+    "uvicorn>=0.58,<1",
+]
+
+[project.scripts]
+cyberguardian-api = "cyberguardian_api.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cyberguardian_api"]
