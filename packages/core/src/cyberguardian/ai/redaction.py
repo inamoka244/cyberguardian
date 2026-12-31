@@ -60,7 +60,7 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
         ),
         r"\1[USER]",
     ),
-    ("unix_home_path", re.compile(r"(/home/)([^/\s\"']+)") if False else re.compile(r"(/home/)([^/\s\"']+)") , r"\1[USER]"),
+    ("unix_home_path", re.compile(r"(/home/)([^/\s\"']+)"), r"\1[USER]"),
     (
         "email_address",
         re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"),
