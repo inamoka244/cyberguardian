@@ -568,7 +568,7 @@ class WebsiteScanner:
                 message="No Content-Security-Policy header.",
             )
         else:
-            weak = sorted({w.strip(" '") for w in CSP_WEAK_RE.findall(csp)})
+            weak = sorted({w.strip(" '\"") for w in CSP_WEAK_RE.findall(csp)})
             if weak:
                 results["web.headers.csp"] = verdict(
                     "web.headers.csp",
