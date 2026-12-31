@@ -1,0 +1,141 @@
+{
+ "collector_version": 1,
+ "admin": true,
+ "os": {
+  "caption": "Microsoft Windows 11 Pro",
+  "version": "10.0.26200",
+  "build_number": "26200",
+  "display_version": "25H2",
+  "edition_id": "Professional"
+ },
+ "device": {
+  "hostname": "DEMO-LAPTOP",
+  "manufacturer": "Lenovo",
+  "model": "ThinkPad",
+  "domain_joined": false,
+  "hypervisor_present": false
+ },
+ "defender": {
+  "antivirus_enabled": true,
+  "real_time_protection_enabled": true,
+  "is_tamper_protected": true,
+  "signature_last_updated": "2026-12-26T00:00:00+00:00",
+  "maps_reporting": 2
+ },
+ "security_center": {
+  "products": [
+   {
+    "name": "Windows Defender",
+    "product_state": 397568
+   }
+  ]
+ },
+ "firewall": {
+  "profiles": [
+   {
+    "name": "Domain",
+    "enabled": true,
+    "default_inbound_action": "NotConfigured"
+   },
+   {
+    "name": "Private",
+    "enabled": true,
+    "default_inbound_action": "NotConfigured"
+   },
+   {
+    "name": "Public",
+    "enabled": true,
+    "default_inbound_action": "NotConfigured"
+   }
+  ]
+ },
+ "secure_boot": {
+  "uefi_secure_boot_enabled": true,
+  "confirm_secure_boot": true
+ },
+ "bitlocker": {
+  "volumes": [
+   {
+    "mount_point": "C:",
+    "volume_status": "FullyDecrypted",
+    "protection_status": "Off",
+    "encryption_percentage": 0,
+    "encryption_method": "XtsAes128",
+    "lock_status": "Unlocked"
+   }
+  ],
+  "shell_property": 1
+ },
+ "uac": {
+  "enable_lua": 1,
+  "consent_prompt_behavior_admin": 5,
+  "prompt_on_secure_desktop": 1,
+  "filter_administrator_token": 0
+ },
+ "rdp": {
+  "f_deny_ts_connections": 1,
+  "user_authentication": 1,
+  "security_layer": 1,
+  "port_number": 3389
+ },
+ "updates": {
+  "last_install_time": "2026-12-28T00:00:00+00:00",
+  "au_options": null,
+  "no_auto_update": null,
+  "wuauserv_status": "Running",
+  "pending_updates": null
+ },
+ "smb": {
+  "smb1_enabled": false,
+  "smb1_feature_state": "Disabled",
+  "client_require_security_signature": true
+ },
+ "network": {
+  "llmnr_policy": null,
+  "connection_profiles": [
+   {
+    "name": "Network",
+    "network_category": "Private",
+    "ipv4_connectivity": "Internet"
+   }
+  ]
+ },
+ "services": {
+  "spooler_status": "Running",
+  "spooler_start_type": "Manual"
+ },
+ "lsa": {
+  "run_as_ppl": 1
+ },
+ "credential_guard": {
+  "security_services_running": [
+   2
+  ],
+  "virtualization_security_status": 2,
+  "edition_is_home": false
+ },
+ "hvci": {
+  "memory_integrity_enabled": 1
+ },
+ "autologin": {
+  "auto_admin_logon": 0,
+  "default_password_present": false
+ },
+ "autorun": {
+  "no_drive_type_auto_run": 255
+ },
+ "guest": {
+  "enabled": false
+ },
+ "smartscreen": {
+  "enabled": true
+ },
+ "powershell": {
+  "effective_policy": "RemoteSigned"
+ },
+ "screen_lock": {
+  "inactivity_limit_seconds": null,
+  "screensaver_active": null,
+  "screensaver_is_secure": null
+ }
+}
