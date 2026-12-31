@@ -100,7 +100,7 @@ function MobileNav({ current }: { current: string }) {
         {[...NAV, { href: "/settings", label: "Settings", icon: Settings }, { href: "/about", label: "About & help", icon: LifeBuoy }].map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? current === "/" : current.startsWith(href);
           return (
-            <Link key={href} href={href} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-sm", active ? "bg-surface-3 text-white" : "text-ink-muted hover:bg-surface-2 hover:text-ink")}>
+            <Link key={href} href={href} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-sm", active ? "bg-surface-3 text-white" : "text-ink-muted hover:bg-surface-2")}>
               <Icon className="h-4 w-4" aria-hidden /> {label}
             </Link>
           );
