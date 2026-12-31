@@ -1,0 +1,46 @@
+[project]
+name = "cyberguardian-core"
+version = "0.1.0"
+description = "CyberGuardian core: shared contracts, rules engine, scanners, Windows collectors, AI providers, remediation policy and storage"
+license = "Apache-2.0"
+authors = [{ name = "CyberGuardian contributors" }]
+requires-python = ">=3.12"
+keywords = ["security", "audit", "hardening", "owasp", "windows", "ssrf"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "httpx>=0.29,<1",
+    "dnspython>=2.9,<3",
+    "cryptography>=51,<57",
+    "pyyaml>=6.0.5,<7",
+    "packaging>=26,<27",
+    "typing-extensions>=4.15",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.3,<4"]
+
+[project.urls]
+Homepage = "https://github.com/inamoka244/cyberguardian"
+Documentation = "https://github.com/inamoka244/cyberguardian/tree/main/docs"
+Issues = "https://github.com/inamoka244/cyberguardian/issues"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cyberguardian"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/pyproject.toml"]
