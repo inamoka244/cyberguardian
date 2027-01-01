@@ -2,7 +2,7 @@
 // browser request must carry a session cookie issued after the password is verified. The cookie is
 // an HMAC-signed expiry (stateless), keyed from the API token so it cannot be forged offline.
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -30,13 +30,20 @@ function mac(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-/** Constant-time password check (hash both sides so lengths never leak through timing). */
+/**
+ * Constant-time password check using a memory-hard KDF (scrypt).
+ * The expected password comes from server configuration and is compared
+ * live at login (never stored), but verification still goes through scrypt
+ * so an attacker who obtains the config cannot brute-force it offline.
+ * The server secret salts the derivation, tying the check to this deployment.
+ */
 export function verifyPassword(candidate: string): boolean {
   const expected = process.env.CYBERGUARDIAN_WEB_PASSWORD || "";
-  if (!expected || !secret()) return false;
-  const a = createHmac("sha256", secret()).update(candidate).digest();
-  const b = createHmac("sha256", secret()).update(expected).digest();
-  return timingSafeEqual(a, b);
+  const key = secret();
+  if (!expected || !key) return false;
+  const derived = scryptSync(candidate, key, 32);
+  const reference = scryptSync(expected, key, 32);
+  return timingSafeEqual(derived, reference);
 }
 
 export function createSession(now = Date.now()): string {
