@@ -1,0 +1,27 @@
+# CyberGuardian web app — builds with npm and runs the production Next.js server.
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY apps/web ./
+# The API URL and token are read at runtime; nothing secret is baked in at build time.
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM node:22-alpine AS runtime
+LABEL org.opencontainers.image.title="cyberguardian-web" \
+      org.opencontainers.image.description="CyberGuardian web interface" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.source="https://github.com/inamoka244/cyberguardian"
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+RUN addgroup -S cg && adduser -S cg -G cg
+WORKDIR /app
+COPY --from=build --chown=cg:cg /app/package.json /app/next.config.ts ./
+COPY --from=build --chown=cg:cg /app/node_modules ./node_modules
+COPY --from=build --chown=cg:cg /app/.next ./.next
+COPY --from=build --chown=cg:cg /app/public ./public
+USER cg
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/login || exit 1
+CMD ["npm", "run", "start", "--", "-H", "0.0.0.0", "-p", "3000"]
