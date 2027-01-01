@@ -64,13 +64,57 @@ make dev                                  # API on http://127.0.0.1:8787, web ap
 
 `make dev` starts the API with a labelled demo workspace so the interface has something to show. Remove `CYBERGUARDIAN_DEMO_MODE` (see `Makefile`) for an empty start. Open <http://localhost:3000>, add a website or repository and run a scan.
 
+### Windows (PowerShell, no `make`)
+
+Windows has no `make`, and the web app must run in a **separate terminal** from the API. Two gotchas bite almost everyone the first time: PowerShell blocks `npm.ps1` scripts by default, and port `8787` can be unavailable on some machines — use `8790` and point the web app at it.
+
+Install the tools once (then close and reopen PowerShell so `PATH` refreshes):
+
+```powershell
+winget install --id Git.Git -e
+winget install --id Python.Python.3.12 -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id astral-sh.uv -e
+# Allow npm scripts for your user (or use npm.cmd below instead):
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+```
+
+Clone and install, then start **both** processes and keep both terminals open:
+
+```powershell
+cd $HOME
+git clone https://github.com/inamoka244/cyberguardian.git
+cd cyberguardian
+uv sync --frozen --all-packages
+cd apps/web; npm ci; cd ../..
+```
+
+Terminal 1 — API (demo workspace, port 8790):
+
+```powershell
+cd $HOME\cyberguardian
+$env:CYBERGUARDIAN_DEMO_MODE="true"
+uv run cyberguardian-api --host 127.0.0.1 --port 8790
+```
+
+Terminal 2 — web app (reads the API token the API wrote to `data\api_token`):
+
+```powershell
+cd $HOME\cyberguardian\apps\web
+$env:CYBERGUARDIAN_API_TOKEN = (Get-Content "C:\Users\<you>\cyberguardian\data\api_token" -Raw).Trim()
+$env:CYBERGUARDIAN_API_URL = "http://127.0.0.1:8790"
+npm run dev        # or: npm.cmd run dev  (bypasses the .ps1 execution policy)
+```
+
+Open <http://localhost:3000> (hard-refresh with Ctrl+Shift+R if you see a stale error page). Verify the API independently with `curl.exe http://127.0.0.1:8790/api/v1/health` — expect `{"status":"ok",...}` and `LISTENING` in `netstat -ano | findstr 8790`. Note the API prints `listening on ...` *before* it binds, so trust `netstat`/health, not the banner. To stop, press the real Ctrl+C key in each terminal (do not type it as a command).
+
 To audit your own Windows PC:
 
 ```powershell
 # On the Windows device (PowerShell)
 pip install cyberguardian-agent
 # In the web interface: Devices → "Pair a device" → copy the generated command, then run it in PowerShell
-cyberguardian-agent pair --server http://<server>:8787 --pairing-id <id> --pairing-code <code>
+cyberguardian-agent pair --server http://<server>:8790 --pairing-id <id> --pairing-code <code>
 cyberguardian-agent run
 ```
 
