@@ -20,48 +20,48 @@ async def _handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) ->
         path = request_line.decode("latin-1").split(" ")[1] if b" " in request_line else "/"
         while True:
             line = await reader.readline()
-            if line in (b"\\r\\n", b"", b"\\n"):
+            if line in (b"\r\n", b"", b"\n"):
                 break
         SERVER["host"]
         if path == "/redirect":
             body = b"redirecting"
             writer.write(
-                b"HTTP/1.1 302 Found\\r\\nLocation: /\\r\\nContent-Length: %d\\r\\nConnection: close\\r\\n\\r\\n%s"
+                b"HTTP/1.1 302 Found\r\nLocation: /\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s"
                 % (len(body), body)
             )
         if path == "/redirect-metadata":
             writer.write(
-                b"HTTP/1.1 302 Found\\r\\nLocation: http://169.254.169.254/latest/meta-data/\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+                b"HTTP/1.1 302 Found\r\nLocation: http://169.254.169.254/latest/meta-data/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
             )
         elif path == "/loop":
-            writer.write(b"HTTP/1.1 302 Found\\r\\nLocation: /loop\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n")
+            writer.write(b"HTTP/1.1 302 Found\r\nLocation: /loop\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
         elif path == "/chunked":
             writer.write(
-                b"HTTP/1.1 200 OK\\r\\nTransfer-Encoding: chunked\\r\\nConnection: close\\r\\n\\r\\n"
-                b"5\\r\\nhello\\r\\n7\\r\\n, world\\r\\n0\\r\\n\\r\\n"
+                b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+                b"5\r\nhello\r\n7\r\n, world\r\n0\r\n\r\n"
             )
         elif path == "/big":
-            writer.write(b"HTTP/1.1 200 OK\\r\\nContent-Length: 200000\\r\\nConnection: close\\r\\n\\r\\n" + b"x" * 200_000)
+            writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 200000\r\nConnection: close\r\n\r\n" + b"x" * 200_000)
         elif path == "/bigheaders":
-            writer.write(b"HTTP/1.1 200 OK\\r\\nX-Big: " + b"a" * 200_000 + b"\\r\\nContent-Length: 0\\r\\n\\r\\n")
+            writer.write(b"HTTP/1.1 200 OK\r\nX-Big: " + b"a" * 200_000 + b"\r\nContent-Length: 0\r\n\r\n")
         elif path == "/slow":
             await asyncio.sleep(5)
-            writer.write(b"HTTP/1.1 200 OK\\r\\nContent-Length: 0\\r\\n\\r\\n")
+            writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
         elif path == "/echo-headers":
-            body = SERVER.get("raw_headers", b"").replace(b"\\r\\n", b" | ")
-            writer.write(b"HTTP/1.1 200 OK\\r\\nContent-Length: %d\\r\\n\\r\\n" % len(body) + body)
+            body = SERVER.get("raw_headers", b"").replace(b"\r\n", b" | ")
+            writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
         else:
             body = b"<html><body>hello " + path.encode() + b"</body></html>"
             writer.write(
                 (
-                    "HTTP/1.1 200 OK\\r\\n"
-                    "Content-Type: text/html; charset=utf-8\\r\\n"
-                    "Strict-Transport-Security: max-age=31536000\\r\\n"
-                    "Set-Cookie: a=1; Secure; HttpOnly\\r\\n"
-                    "Set-Cookie: b=2\\r\\n"
-                    "X-Folded: first\\r\\n\\tsecond\\r\\n"
-                    f"Content-Length: {len(body)}\\r\\n"
-                    "Connection: close\\r\\n\\r\\n"
+                    "HTTP/1.1 200 OK\r\n"
+                    "Content-Type: text/html; charset=utf-8\r\n"
+                    "Strict-Transport-Security: max-age=31536000\r\n"
+                    "Set-Cookie: a=1; Secure; HttpOnly\r\n"
+                    "Set-Cookie: b=2\r\n"
+                    "X-Folded: first\r\n\tsecond\r\n"
+                    f"Content-Length: {len(body)}\r\n"
+                    "Connection: close\r\n\r\n"
                 ).encode()
                 + body
             )
@@ -165,7 +165,7 @@ async def test_header_injection_is_dropped(server: int):
     resp = await client(server).request(
         "GET",
         f"http://testserver:{server}/",
-        headers={"X-Ok": "fine", "X-Bad": "a\\r\\nInjected: 1", "Bad:Name": "x"},
+        headers={"X-Ok": "fine", "X-Bad": "a\r\nInjected: 1", "Bad:Name": "x"},
     )
     assert resp.status == 200
 
@@ -215,17 +215,17 @@ async def test_guard_blocks_loopback_before_any_connection(server: int):
 
 
 def test_decode_chunked_edge_cases():
-    assert decode_chunked(b"3\\r\\nabc\\r\\n0\\r\\n\\r\\n", 100) == (b"abc", False)
-    assert decode_chunked(b"3\\r\\nabc\\r\\n", 100) == (b"abc", False)
-    body, truncated = decode_chunked(b"5\\r\\nhello\\r\\n5\\r\\nworld\\r\\n", 4)
+    assert decode_chunked(b"3\r\nabc\r\n0\r\n\r\n", 100) == (b"abc", False)
+    assert decode_chunked(b"3\r\nabc\r\n", 100) == (b"abc", False)
+    body, truncated = decode_chunked(b"5\r\nhello\r\n5\r\nworld\r\n", 4)
     assert body == b"hell" and truncated
-    assert decode_chunked(b"zz\\r\\nabc", 10) == (b"", True)
+    assert decode_chunked(b"zz\r\nabc", 10) == (b"", True)
 
 
 def test_parse_http_headers_rejects_malformed():
     with pytest.raises(FetchError):
-        parse_http_headers(b"garbage\\r\\n\\r\\n")
+        parse_http_headers(b"garbage\r\n\r\n")
     with pytest.raises(FetchError):
-        parse_http_headers(b"HTTP/1.1 abc OK\\r\\n\\r\\n")
-    status, reason, headers = parse_http_headers(b"HTTP/1.1 204 No Content\\r\\nX-A: 1\\r\\nContent-Length : 5\\r\\n\\r\\n")
+        parse_http_headers(b"HTTP/1.1 abc OK\r\n\r\n")
+    status, reason, headers = parse_http_headers(b"HTTP/1.1 204 No Content\r\nX-A: 1\r\nContent-Length : 5\r\n\r\n")
     assert status == 204 and reason == "No Content" and headers == [("x-a", "1")]
