@@ -252,7 +252,7 @@ async def test_live_resolution_of_public_host():
         "2002:a9fe:a9fe::1",  # 6to4 wrapping 169.254.169.254
     ],
 )
-def test_tunnelled_ipv4_literals_are_classified_without_crashing(literal: str):
+def test_tunnelled_ipv4_literals_are_classified_without_crashing(literal):
     # Teredo (2001::/32) is a special-purpose range, so every literal here must be refused;
     # the embedded IPv4 metadata addresses are detected explicitly as link-local.
     reason = blocked_reason(literal)
