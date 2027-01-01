@@ -18,7 +18,7 @@ from cyberguardian.rules import checks_for_scanner
 from cyberguardian.rules.verdicts import verdict
 
 OWNER_REPO_RE = re.compile(
-    r"^(?:https?://(?:www\.)github\.com/)?([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9]?)/[A-Za-z0-9._-]{1,100})(?:\.git)?/?$",
+    r"^(?:https?://(?:www\.)?github\.com/)?([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9]?)/[A-Za-z0-9._-]{1,100})(?:\.git)?/?$",
     re.I,
 )
 STALE_DAYS = 365
