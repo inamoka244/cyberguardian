@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         if args.check_config:
             token = settings.resolved_api_token()
-            print(  # noqa: T201
+            print(
                 f"API token: configured ({len(token)} characters); the web app reads it from "
                 f"{settings.data_dir / 'api_token'} or CYBERGUARDIAN_API_TOKEN"
             )
