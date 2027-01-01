@@ -797,7 +797,7 @@ class WebsiteScanner:
             )
         else:
             record = spf[0]
-            all_mech = re.search(r"(?:^|\s)([~+-?]all)\b", record, re.I)
+            all_mech = re.search(r"(?:^|\s)([~+\-?]all)\b", record, re.I)
             qualifier = all_mech.group(1)[0] if all_mech else None
             lookups = len(re.findall(r"\b(?:include:|a\b|mx\b|exists:|redirect=)", record))
             ev = {"record": record, "lookups": lookups, "all_qualifier": qualifier}
