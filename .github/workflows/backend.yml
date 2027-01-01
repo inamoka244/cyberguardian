@@ -1,0 +1,74 @@
+name: Backend and agent
+
+on:
+  push:
+    branches: [main]
+    paths: ["packages/**", "apps/api/**", "apps/agent/**", "tests/**", "pyproject.toml", "uv.lock", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["packages/**", "apps/api/**", "apps/agent/**", "tests/**", "pyproject.toml", "uv.lock", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Ruff, mypy (strict), bandit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install uv
+          uv sync --frozen --all-packages
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Ruff format
+        run: uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy packages apps
+      - name: Bandit
+        run: uv run bandit -q -r packages apps -ll -ii
+
+  tests:
+    name: Pytest (JSON, SQLite, PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cyberguardian
+          POSTGRES_PASSWORD: cyberguardian
+          POSTGRES_DB: cyberguardian
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cyberguardian"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CYBERGUARDIAN_TEST_POSTGRES_DSN: postgresql://cyberguardian:cyberguardian@127.0.0.1:5432/cyberguardian
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install uv
+          uv sync --frozen --all-packages
+          uv pip install --python .venv/bin/python "psycopg[binary]"
+      - name: Pytest
+        run: uv run pytest -q --junitxml=pytest-report.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pytest-report
+          path: pytest-report.xml
+          retention-days: 7
