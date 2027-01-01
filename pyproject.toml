@@ -89,6 +89,7 @@ warn_unreachable = true
 show_error_codes = true
 plugins = ["pydantic.mypy"]
 files = ["packages/core/src", "apps/api/src", "apps/agent/src"]
+mypy_path = ["packages/core/src", "apps/api/src", "apps/agent/src"]
 exclude = "tests/"
 
 [[tool.mypy.overrides]]
